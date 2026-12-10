@@ -44,8 +44,12 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
       - GF_USERS_ALLOW_SIGN_UP=false
       - GF_DATE_FORMATS_DEFAULT_TIMEZONE=America/Guayaquil
+      - GF_PATHS_PROVISIONING=/tmp/provisioning
+    # Genera el provisioning con el Chat ID del .env antes de arrancar Grafana
+    entrypoint: ["/bin/sh", "/fintech-entrypoint.sh"]
     volumes:
-      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/entrypoint.sh:/fintech-entrypoint.sh:ro
+      - ./grafana/provisioning:/provisioning-src:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana_data:/var/lib/grafana
     ports:

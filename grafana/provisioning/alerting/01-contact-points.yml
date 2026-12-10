@@ -1,5 +1,6 @@
 # Contact point de Telegram. Los valores se leen de variables de entorno (.env),
-# NUNCA se escriben aquí. Grafana interpola $VARIABLE al arrancar.
+# NUNCA se escriben aquí. Grafana interpola $TELEGRAM_BOT_TOKEN al arrancar y
+# grafana/entrypoint.sh sustituye __TELEGRAM_CHAT_ID__ (debe quedar como texto).
 apiVersion: 1
 contactPoints:
   - orgId: 1
@@ -10,6 +11,6 @@ contactPoints:
         disableResolveMessage: false
         settings:
           bottoken: $TELEGRAM_BOT_TOKEN
-          chatid: "$TELEGRAM_CHAT_ID"
+          chatid: "__TELEGRAM_CHAT_ID__"
           parse_mode: HTML
           message: '{{ template "fintech.telegram" . }}'
