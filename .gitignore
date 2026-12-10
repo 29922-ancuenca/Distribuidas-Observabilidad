@@ -1,0 +1,21 @@
+# Secretos: NUNCA versionar
+.env
+*.env
+!.env.example
+*.pem
+*.key
+*.ppk
+credentials
+.aws/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
