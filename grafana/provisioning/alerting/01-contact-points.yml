@@ -1,0 +1,15 @@
+# Contact point de Telegram. Los valores se leen de variables de entorno (.env),
+# NUNCA se escriben aquí. Grafana interpola $VARIABLE al arrancar.
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: telegram-sre
+    receivers:
+      - uid: telegram-sre
+        type: telegram
+        disableResolveMessage: false
+        settings:
+          bottoken: $TELEGRAM_BOT_TOKEN
+          chatid: "$TELEGRAM_CHAT_ID"
+          parse_mode: HTML
+          message: '{{ template "fintech.telegram" . }}'

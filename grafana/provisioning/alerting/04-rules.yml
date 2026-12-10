@@ -1,0 +1,106 @@
+# Reglas de alerta (evaluadas cada 10s).
+#  Alerta 1 - Operativa: > 5 errores HTTP 500 en 1 minuto
+#  Alerta 2 - Seguridad: > 10 respuestas 401/403 en 1 minuto
+#  Alerta 3 - Operativa (extra): latencia p95 > 2 segundos
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: fintech-incidentes
+    folder: Fintech
+    interval: 10s
+    rules:
+      - uid: alerta-operativa-500
+        title: "Alerta 1 - Incidente Operativo (HTTP 500)"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: sum by (service) (increase(http_requests_total{status="500"}[1m]))
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange: { from: 0, to: 0 }
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [5] }
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severity: critical
+          tipo: Disponibilidad
+        annotations:
+          summary: "La API registra más de 5 errores HTTP 500 en el último minuto (posible caída o degradación)."
+          umbral: "mayor a 5 errores 500 en 1 min"
+
+      - uid: alerta-seguridad-401-403
+        title: "Alerta 2 - Incidente de Seguridad (401/403)"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: sum by (service) (increase(http_requests_total{status=~"401|403"}[1m]))
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange: { from: 0, to: 0 }
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [10] }
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severity: critical
+          tipo: Seguridad - Identidad
+        annotations:
+          summary: "Más de 10 respuestas 401/403 en el último minuto: posible fuerza bruta o tokens JWT manipulados."
+          umbral: "mayor a 10 respuestas 401/403 en 1 min"
+
+      - uid: alerta-latencia-p95
+        title: "Alerta 3 - Latencia p95 elevada"
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket[1m]))) > 0
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+          - refId: C
+            relativeTimeRange: { from: 0, to: 0 }
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [2] }
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        labels:
+          severity: critical
+          tipo: Disponibilidad - Latencia
+        annotations:
+          summary: "La latencia p95 supera los 2 segundos."
+          umbral: "p95 mayor a 2 s"

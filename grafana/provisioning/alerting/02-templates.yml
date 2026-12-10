@@ -1,0 +1,19 @@
+# Plantilla personalizada del mensaje: nombre del incidente, severidad,
+# servicio afectado y valor métrico alcanzado (+ estado FIRING/RESOLVED y hora).
+# Nota: en archivos de provisioning NO usar el carácter dólar (Grafana lo interpola).
+apiVersion: 1
+templates:
+  - orgId: 1
+    name: fintech.telegram
+    template: |
+      {{ define "fintech.telegram" }}{{ range .Alerts }}{{ if eq .Status "firing" }}🔥 <b>[FIRING] INCIDENTE ACTIVO</b>{{ else }}✅ <b>[RESOLVED] INCIDENTE RECUPERADO</b>{{ end }}
+      <b>Incidente:</b> {{ .Labels.alertname }}
+      <b>Tipo:</b> {{ .Labels.tipo }}
+      <b>Severidad:</b> {{ .Labels.severity }}
+      <b>Servicio afectado:</b> {{ .Labels.service }}
+      <b>Valor alcanzado:</b> {{ printf "%.2f" (index .Values "A") }} (umbral: {{ .Annotations.umbral }})
+      <b>Descripción:</b> {{ .Annotations.summary }}
+      <b>Inicio:</b> {{ .StartsAt.Local.Format "2006-01-02 15:04:05 MST" }}{{ if eq .Status "resolved" }}
+      <b>Fin:</b> {{ .EndsAt.Local.Format "2006-01-02 15:04:05 MST" }}{{ end }}
+
+      {{ end }}{{ end }}

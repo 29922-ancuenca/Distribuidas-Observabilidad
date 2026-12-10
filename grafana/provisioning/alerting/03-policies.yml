@@ -1,0 +1,17 @@
+# Notification policy: las alertas con severity=critical se enrutan a Telegram.
+apiVersion: 1
+policies:
+  - orgId: 1
+    receiver: telegram-sre
+    group_by: ["alertname", "service"]
+    group_wait: 10s
+    group_interval: 30s
+    repeat_interval: 4h
+    routes:
+      - receiver: telegram-sre
+        object_matchers:
+          - ["severity", "=", "critical"]
+        group_by: ["alertname", "service"]
+        group_wait: 5s
+        group_interval: 30s
+        repeat_interval: 4h
