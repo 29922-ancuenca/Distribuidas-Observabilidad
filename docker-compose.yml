@@ -1,0 +1,62 @@
+services:
+  identity:
+    build: ./identity-service
+    container_name: identity-service
+    env_file: .env
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    networks: [fintech]
+
+  transactions:
+    build: ./transactions-api
+    container_name: transactions-api
+    env_file: .env
+    ports:
+      - "5001:5001"
+    depends_on: [identity]
+    restart: unless-stopped
+    networks: [fintech]
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    # Solo accesible desde la propia EC2 (o vía túnel SSH). NO se expone a Internet.
+    ports:
+      - "127.0.0.1:9090:9090"
+    restart: unless-stopped
+    networks: [fintech]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: grafana
+    # Solo recibe las variables que necesita (no el JWT_SECRET)
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_DATE_FORMATS_DEFAULT_TIMEZONE=America/Guayaquil
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus]
+    restart: unless-stopped
+    networks: [fintech]
+
+networks:
+  fintech:
+
+volumes:
+  prometheus_data:
+  grafana_data:
