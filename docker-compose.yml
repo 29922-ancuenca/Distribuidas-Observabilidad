@@ -45,6 +45,7 @@ services:
       - GF_USERS_ALLOW_SIGN_UP=false
       - GF_DATE_FORMATS_DEFAULT_TIMEZONE=America/Guayaquil
       - GF_PATHS_PROVISIONING=/tmp/provisioning
+      - TZ=America/Guayaquil
     # Genera el provisioning con el Chat ID del .env antes de arrancar Grafana
     entrypoint: ["/bin/sh", "/fintech-entrypoint.sh"]
     volumes:
